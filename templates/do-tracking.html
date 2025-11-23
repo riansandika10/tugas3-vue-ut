@@ -1,0 +1,136 @@
+<template id="do-tracking-template">
+    <div class="p-6 bg-gray-900 rounded-xl shadow-xl border border-gray-700 max-w-3xl mx-auto">
+
+        <!-- HEADER -->
+        <h2 class="text-2xl font-bold text-cyan-400 mb-6">
+            Tracking Delivery Order (DO)
+        </h2>
+
+        <button @click="$root.setTab('home')"
+            class="px-4 py-2 mb-6 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded">
+            ⬅ Kembali ke Menu Utama
+        </button>
+
+        <!-- SEARCH AREA -->
+        <div class="flex flex-col md:flex-row gap-4 mb-6">
+            <input type="text" v-model="searchValue" @keyup.enter="cariDO" @keyup.esc="resetSearch"
+                class="flex-1 px-4 py-2 bg-gray-800 border border-gray-600 rounded text-gray-200"
+                placeholder="Cari berdasarkan Nomor DO atau NIM...">
+
+            <button @click="cariDO" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded">
+                Cari
+            </button>
+
+            <button @click="resetSearch" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded">
+                Reset
+            </button>
+        </div>
+
+        <!-- NO DATA -->
+        <div v-if="!hasilDO" class="p-4 text-gray-400 italic">
+            Masukkan nomor DO atau NIM untuk melakukan pencarian.
+        </div>
+
+        <!-- HASIL DITEMUKAN -->
+        <div v-if="hasilDO" class="space-y-6">
+
+            <!-- DETAIL DO -->
+            <div class="p-4 bg-gray-800 border border-gray-700 rounded-lg">
+                <h3 class="text-lg text-cyan-400 font-semibold mb-4">Detail Pengiriman</h3>
+
+                <p class="text-gray-300"><strong>No. DO:</strong> {{ noDO }}</p>
+                <p class="text-gray-300"><strong>NIM:</strong> {{ hasilDO.nim }}</p>
+                <p class="text-gray-300"><strong>Nama Mahasiswa:</strong> {{ hasilDO.nama }}</p>
+                <p class="text-gray-300"><strong>Ekspedisi:</strong> {{ hasilDO.ekspedisi }}</p>
+                <p class="text-gray-300"><strong>Tanggal Kirim:</strong> {{ hasilDO.tanggalKirim }}</p>
+
+                <p class="text-gray-300 mt-4 font-semibold">Paket: {{ hasilDO.paket }}</p>
+                <ul class="text-gray-400 ml-4 list-disc">
+                    <li v-for="kode in paketIsi">{{ kode }}</li>
+                </ul>
+
+                <p class="text-gray-300 mt-2">
+                    <strong>Total Harga:</strong> Rp {{ hasilDO.total.toLocaleString() }}
+                </p>
+            </div>
+
+            <!-- LIST PERJALANAN -->
+            <div class="p-4 bg-gray-800 border border-gray-700 rounded-lg">
+                <h3 class="text-lg text-cyan-400 font-semibold mb-4">Riwayat Perjalanan</h3>
+
+                <ul class="space-y-3">
+                    <li v-for="step in hasilDO.perjalanan"
+                        class="bg-gray-700 p-3 rounded border border-gray-600 text-gray-200">
+                        <p class="font-semibold">{{ step.waktu }}</p>
+                        <p class="text-gray-300">{{ step.keterangan }}</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- FORM TAMBAH STATUS BARU -->
+            <div class="p-4 bg-gray-800 border border-gray-700 rounded-lg">
+                <h3 class="text-lg text-cyan-400 font-semibold mb-4">Tambah Status Baru</h3>
+
+                <input type="text" v-model="statusBaru" @keyup.enter="tambahStatus"
+                    class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-gray-200 mb-3"
+                    placeholder="Keterangan perjalanan (Enter untuk kirim)...">
+
+                <button @click="tambahStatus" class="px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded">
+                    Tambah Status
+                </button>
+            </div>
+
+        </div>
+
+        <!-- FORM TAMBAH DO BARU -->
+        <div class="mt-10 p-6 bg-gray-800 border border-gray-700 rounded-lg">
+
+            <h3 class="text-lg text-cyan-400 font-semibold mb-4">Buat DO Baru</h3>
+
+            <p class="text-gray-200 mb-2">Nomor DO otomatis akan dibuat saat submit.</p>
+
+            <div class="mb-4">
+                <label class="text-gray-300 text-sm block mb-1">NIM</label>
+                <input type="text" v-model="form.nim"
+                    class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-gray-200">
+            </div>
+
+            <div class="mb-4">
+                <label class="text-gray-300 text-sm block mb-1">Nama Mahasiswa</label>
+                <input type="text" v-model="form.nama"
+                    class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-gray-200">
+            </div>
+
+            <div class="mb-4">
+                <label class="text-gray-300 text-sm block mb-1">Ekspedisi</label>
+                <select v-model="form.ekspedisi"
+                    class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-gray-200">
+                    <option v-for="e in pengirimanList" :key="e.kode" :value="e.nama">{{ e.nama }}</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="text-gray-300 text-sm block mb-1">Paket</label>
+                <select v-model="form.paket"
+                    class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-gray-200">
+                    <option v-for="p in paketList" :key="p.kode" :value="p.kode">{{ p.nama }}</option>
+                </select>
+            </div>
+
+            <div v-if="paketDipilih" class="mb-4 text-gray-300">
+                <p class="font-semibold">Isi Paket:</p>
+                <ul class="list-disc ml-5 text-gray-400">
+                    <li v-for="kode in paketDipilih.isi">{{ kode }}</li>
+                </ul>
+
+                <p class="mt-2"><strong>Total Harga:</strong> Rp {{ paketDipilih.harga.toLocaleString() }}</p>
+            </div>
+
+            <button @click="buatDO" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded mt-4">
+                + Buat DO Baru
+            </button>
+
+        </div>
+
+    </div>
+</template>

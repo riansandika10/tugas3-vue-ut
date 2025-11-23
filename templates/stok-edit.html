@@ -1,0 +1,73 @@
+<template id="tpl-stok-edit">
+
+<div class="spa-card">
+
+    <h2 class="text-2xl font-bold text-yellow-400 mb-6">
+        ✏ Edit Data Stok
+    </h2>
+
+    <div class="form-grid">
+
+        <div>
+            <label class="form-label">Kode</label>
+            <input class="input" v-model="form.kode" disabled>
+        </div>
+
+        <div>
+            <label class="form-label">Judul</label>
+            <input class="input" v-model="form.judul">
+        </div>
+
+        <div>
+            <label class="form-label">Kategori</label>
+            <select class="input" v-model="form.kategori">
+                <option v-for="k in kategoriList" :value="k" :key="k">
+                    {{ k }}
+                </option>
+            </select>
+        </div>
+
+        <div>
+            <label class="form-label">UPBJJ</label>
+            <select class="input" v-model="form.upbjj">
+                <option v-for="u in upbjjList" :value="u" :key="u">
+                    {{ u }}
+                </option>
+            </select>
+        </div>
+
+        <div>
+            <label class="form-label">Lokasi Rak</label>
+            <input class="input" v-model="form.lokasiRak">
+        </div>
+
+        <div>
+            <label class="form-label">Harga</label>
+            <input class="input" type="number" v-model.number="form.harga">
+        </div>
+
+        <div>
+            <label class="form-label">Qty</label>
+            <input class="input" type="number" v-model.number="form.qty">
+        </div>
+
+        <div>
+            <label class="form-label">Safety</label>
+            <input class="input" type="number" v-model.number="form.safety">
+        </div>
+
+        <div class="col-span-2">
+            <label class="form-label">Catatan HTML</label>
+            <textarea class="input" v-model="form.catatanHTML"></textarea>
+        </div>
+
+    </div>
+
+    <div class="form-buttons">
+        <button class="btn btn-gray" @click="$root.setTab('stok')">Kembali</button>
+        <button class="btn btn-yellow" @click="save">Simpan</button>
+    </div>
+
+</div>
+
+</template>

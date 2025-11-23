@@ -1,0 +1,42 @@
+<template id="tpl-modal">
+
+    <div v-if="show"
+         class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+
+        <div class="bg-gray-800 border border-gray-600 rounded-xl p-6 w-[28rem] shadow-xl">
+
+            <!-- TITLE -->
+            <h3 class="text-lg font-bold text-cyan-400 mb-4">
+                {{ title }}
+            </h3>
+
+            <p v-if="message" class="text-gray-300 mb-6">
+                {{ message }}
+            </p>
+
+            <component 
+                v-if="contentComponent"
+                :is="contentComponent"
+                v-bind="contentProps">
+            </component>
+
+            <!-- BUTTONS -->
+            <div class="flex justify-end gap-3 mt-6">
+
+                <button @click="close"
+                        class="px-4 py-1 rounded bg-gray-600 hover:bg-gray-500 text-gray-200">
+                    Batal
+                </button>
+
+                <button @click="confirm"
+                        class="px-4 py-1 rounded bg-cyan-600 hover:bg-cyan-500 text-white">
+                    {{ confirmLabel }}
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</template>

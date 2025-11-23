@@ -1,0 +1,18 @@
+<template id="tpl-status-badge">
+
+    <span v-if="qty === 0"
+          class="px-2 py-1 text-xs rounded bg-red-700 text-white font-semibold">
+        KOSONG
+    </span>
+
+    <span v-else-if="qty < safety"
+          class="px-2 py-1 text-xs rounded bg-yellow-600 text-gray-900 font-semibold">
+        MENIPIS
+    </span>
+
+    <span v-else
+          class="px-2 py-1 text-xs rounded bg-green-700 text-white font-semibold">
+        AMAN
+    </span>
+
+</template>

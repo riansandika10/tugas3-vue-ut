@@ -1,0 +1,78 @@
+<template id="order-form-template">
+    <div class="order-form-card">
+
+        <!-- HEADER -->
+        <h2>
+            {{ isEdit ? "Edit Data Stok" : "Tambah Data Stok" }}
+        </h2>
+
+        <button @click="$root.setTab('home')" class="btn btn-gray mb-6">
+            ⬅ Kembali ke Menu Utama
+        </button>
+
+        <!-- FORM -->
+        <form @submit.prevent="submitForm" class="form-grid">
+
+            <div>
+                <label class="form-label">Kode Bahan Ajar</label>
+                <input type="text" v-model="form.kode" :disabled="isEdit" class="input">
+            </div>
+
+            <div>
+                <label class="form-label">Judul</label>
+                <input type="text" v-model="form.judul" class="input">
+            </div>
+
+            <div>
+                <label class="form-label">Kategori</label>
+                <select v-model="form.kategori" class="input">
+                    <option v-for="k in kategoriList" :key="k" :value="k">{{ k }}</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="form-label">UPBJJ</label>
+                <select v-model="form.upbjj" class="input">
+                    <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="form-label">Lokasi Rak</label>
+                <input type="text" v-model="form.lokasiRak" class="input" placeholder="contoh: R1-A3">
+            </div>
+
+            <div>
+                <label class="form-label">Harga (Rp)</label>
+                <input type="number" v-model.number="form.harga" class="input">
+            </div>
+
+            <div>
+                <label class="form-label">Jumlah Stok (Qty)</label>
+                <input type="number" v-model.number="form.qty" class="input">
+            </div>
+
+            <div>
+                <label class="form-label">Safety Stock</label>
+                <input type="number" v-model.number="form.safety" class="input">
+            </div>
+
+            <div>
+                <label class="form-label">Catatan (HTML)</label>
+                <textarea v-model="form.catatanHTML" class="input h-28" placeholder="contoh: <em>edisi terbaru</em>"></textarea>
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-green">
+                    {{ isEdit ? "Simpan Perubahan" : "+ Tambah Stok" }}
+                </button>
+
+                <button type="button" @click="batal" class="btn btn-gray">
+                    Batal
+                </button>
+            </div>
+
+        </form>
+    </div>
+</template>
